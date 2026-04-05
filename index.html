@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<!-- saved from url=(0063)file:///C:/Users/77jjo/Downloads/shorts_script_generator_1.html -->
+<html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>숏폼 대본 생성기</title>
+<link href="./index_files/css2" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4ff;
+    --surface: #ffffff;
+    --surface2: #f0effe;
+    --border: #e2deff;
+    --accent: #7c3aed;
+    --accent2: #ec4899;
+    --accent3: #06b6d4;
+    --text: #1e1b4b;
+    --text-muted: #9ca3af;
+    --text-dim: #4b5563;
+    --success: #10b981;
+    --danger: #ef4444;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(124,58,237,0.08);
+    --shadow-lg: 0 8px 32px rgba(124,58,237,0.14);
+    --glow: 0 4px 24px rgba(124,58,237,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 10% 0%, rgba(124,58,237,0.07) 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 100%, rgba(236,72,153,0.05) 0%, transparent 55%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* ── Header ── */
+  header { padding: 28px 0 22px; border-bottom: 1.5px solid var(--border); margin-bottom: 32px; }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .logo-icon { width: 46px; height: 46px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: var(--glow); }
+  .logo-text h1 { font-size: 20px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.2; }
+  .logo-text p { font-size: 10px; color: var(--text-muted); font-family: 'Space Mono', monospace; letter-spacing: 0.07em; margin-top: 2px; }
+
+  .tab-nav { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 10px; border: 1.5px solid var(--border); }
+  .tab-btn { padding: 8px 18px; border: none; border-radius: 8px; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; background: transparent; color: var(--text-muted); }
+  .tab-btn.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; box-shadow: 0 2px 10px rgba(124,58,237,0.3); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── API Key Banner ── */
+  .api-banner {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+
+  .api-banner::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent2));
+  }
+
+  .api-banner-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  .api-banner-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+
+  .api-status-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    background: #d1d5db;
+    box-shadow: 0 0 0 3px rgba(209,213,219,0.2);
+    transition: all 0.3s;
+  }
+
+  .api-status-dot.connected {
+    background: var(--success);
+    box-shadow: 0 0 0 3px rgba(16,185,129,0.2);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+    50% { box-shadow: 0 0 0 6px rgba(16,185,129,0.08); }
+  }
+
+  .api-status-text { font-size: 13px; font-weight: 600; color: var(--text-dim); }
+  .api-status-text span { color: var(--accent); }
+
+  .api-input-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+
+  .api-key-input {
+    flex: 1; background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text); font-family: 'Space Mono', monospace;
+    font-size: 13px; padding: 10px 14px; outline: none; transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .api-key-input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
+  .api-key-input::placeholder { color: var(--text-muted); font-family: 'Noto Sans KR', sans-serif; letter-spacing: 0; }
+
+  .btn-api-save {
+    padding: 10px 18px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+    box-shadow: 0 2px 10px rgba(124,58,237,0.3);
+  }
+
+  .btn-api-save:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(124,58,237,0.4); }
+
+  .btn-api-clear {
+    padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+    background: transparent; color: var(--text-muted);
+    font-family: 'Noto Sans KR', sans-serif; font-size: 13px; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+  }
+
+  .btn-api-clear:hover { border-color: var(--danger); color: var(--danger); background: #fef2f2; }
+
+  .api-notice {
+    margin-top: 12px; padding: 10px 14px;
+    background: rgba(6,182,212,0.06); border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px; font-size: 12px; color: #0891b2; line-height: 1.6;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+
+  .api-notice .icon { flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Form Card ── */
+  .form-card {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 32px; margin-bottom: 24px; box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+
+  .form-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+  }
+
+  .form-section-title {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.12em;
+    font-family: 'Space Mono', monospace; margin-bottom: 22px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .form-section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+
+  .form-group { margin-bottom: 18px; }
+
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--text-dim); margin-bottom: 7px; }
+  label span.required { color: var(--accent2); margin-left: 3px; }
+  label span.optional { color: var(--text-muted); font-size: 11px; margin-left: 6px; font-weight: 400; }
+  label span.default-badge { font-size: 10px; padding: 1px 7px; background: rgba(124,58,237,0.1); color: var(--accent); border-radius: 4px; margin-left: 6px; font-weight: 600; vertical-align: middle; }
+
+  input[type="text"], textarea {
+    width: 100%; background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text); font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px; padding: 12px 14px; transition: all 0.2s; outline: none; resize: vertical;
+  }
+
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
+  input::placeholder, textarea::placeholder { color: var(--text-muted); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .generate-btn {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 12px; color: white;
+    font-family: 'Noto Sans KR', sans-serif; font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 4px 18px rgba(124,58,237,0.3); letter-spacing: 0.03em;
+  }
+
+  .generate-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,58,237,0.42); }
+  .generate-btn:active:not(:disabled) { transform: translateY(0); }
+  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── Loading ── */
+  .loading-wrap { display: none; text-align: center; padding: 60px 20px; }
+  .loading-wrap.show { display: block; }
+  .spinner { width: 48px; height: 48px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 20px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 15px; font-weight: 600; color: var(--text-dim); }
+  .loading-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; font-family: 'Space Mono', monospace; }
+
+  /* ── Result ── */
+  .result-wrap { display: none; }
+  .result-wrap.show { display: block; }
+
+  .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+  .result-title { font-size: 17px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  .result-badge { font-size: 11px; padding: 4px 10px; background: rgba(16,185,129,0.1); border: 1.5px solid rgba(16,185,129,0.3); color: #059669; border-radius: 20px; font-family: 'Space Mono', monospace; }
+  .result-actions { display: flex; gap: 8px; }
+
+  .btn-sm { padding: 8px 14px; border-radius: 8px; font-size: 12px; font-family: 'Noto Sans KR', sans-serif; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; display: flex; align-items: center; gap: 6px; }
+  .btn-outline { background: var(--surface); border: 1.5px solid var(--border); color: var(--text-dim); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary-sm { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; box-shadow: 0 2px 10px rgba(124,58,237,0.25); }
+  .btn-primary-sm:hover { box-shadow: 0 4px 16px rgba(124,58,237,0.4); transform: translateY(-1px); }
+
+  .result-content {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 28px; max-height: 720px; overflow-y: auto; box-shadow: var(--shadow);
+  }
+
+  /* Scrollbars */
+  .result-content::-webkit-scrollbar, .modal-body::-webkit-scrollbar { width: 6px; }
+  .result-content::-webkit-scrollbar-track, .modal-body::-webkit-scrollbar-track { background: var(--surface2); border-radius: 3px; }
+  .result-content::-webkit-scrollbar-thumb, .modal-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Claude HTML output */
+  .result-content table, .modal-body table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+  .result-content th, .modal-body th { background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(236,72,153,0.05)); padding: 10px 13px; text-align: left; font-size: 12px; font-weight: 700; color: var(--accent); border: 1.5px solid var(--border); }
+  .result-content td, .modal-body td { padding: 10px 13px; border: 1.5px solid var(--border); color: var(--text-dim); vertical-align: top; line-height: 1.7; background: var(--surface); }
+  .result-content tr:nth-child(even) td, .modal-body tr:nth-child(even) td { background: var(--surface2); }
+  .result-content h2, .result-content h3, .modal-body h2, .modal-body h3 { color: var(--accent); margin: 24px 0 12px; font-size: 15px; }
+  .result-content p, .modal-body p { color: var(--text-dim); line-height: 1.7; margin-bottom: 8px; font-size: 13px; }
+  .result-content strong, .modal-body strong { color: var(--text); }
+
+  /* ── History ── */
+  .history-empty { text-align: center; padding: 80px 20px; color: var(--text-muted); }
+  .history-empty .icon { font-size: 48px; margin-bottom: 16px; }
+  .history-empty p { font-size: 14px; line-height: 1.8; }
+
+  .history-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .history-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 18px 20px; cursor: pointer; transition: all 0.2s; display: flex; align-items: flex-start; gap: 14px; box-shadow: var(--shadow); }
+  .history-card:hover { border-color: var(--accent); box-shadow: var(--shadow-lg); transform: translateX(4px); }
+
+  .history-num { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; color: white; flex-shrink: 0; }
+  .history-info { flex: 1; min-width: 0; }
+  .history-topic { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-meta { display: flex; gap: 8px; font-size: 11px; color: var(--text-muted); font-family: 'Space Mono', monospace; flex-wrap: wrap; }
+  .meta-tag { padding: 2px 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; }
+  .history-del { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: all 0.2s; font-size: 15px; flex-shrink: 0; }
+  .history-del:hover { background: #fee2e2; color: var(--danger); }
+
+  /* ── Modal ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(100,80,200,0.15); backdrop-filter: blur(6px); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; width: 100%; max-width: 920px; max-height: 87vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(124,58,237,0.2); }
+  .modal-header { padding: 20px 26px; border-bottom: 1.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; background: linear-gradient(135deg, rgba(124,58,237,0.04), rgba(236,72,153,0.03)); }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  .modal-body { flex: 1; overflow-y: auto; padding: 24px; }
+  .close-btn { background: var(--surface2); border: 1.5px solid var(--border); color: var(--text-muted); cursor: pointer; font-size: 16px; padding: 6px 10px; border-radius: 8px; transition: all 0.2s; }
+  .close-btn:hover { background: #fee2e2; color: var(--danger); border-color: #fca5a5; }
+
+  /* ── Stats ── */
+  .stats-bar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .stat-chip { padding: 8px 14px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; font-family: 'Space Mono', monospace; box-shadow: var(--shadow); }
+  .stat-chip .val { font-weight: 700; color: var(--accent); }
+
+  /* ── Error ── */
+  .error-msg { background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 8px; padding: 12px 14px; color: #dc2626; font-size: 13px; display: none; margin-bottom: 14px; }
+  .error-msg.show { display: block; }
+
+  /* ── Toast ── */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: white; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 18px; color: var(--text); font-size: 13px; z-index: 200; transform: translateY(80px); opacity: 0; transition: all 0.3s; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-lg); font-weight: 500; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .form-row { grid-template-columns: 1fr; }
+    .header-inner { flex-direction: column; align-items: flex-start; }
+    .form-card { padding: 20px; }
+    .api-banner { padding: 16px; }
+    .api-input-row { flex-wrap: wrap; }
+    .api-key-input { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">🎬</div>
+        <div class="logo-text">
+          <h1>숏폼 대본 생성기</h1>
+          <p>SHORTS SCRIPT GENERATOR v2.0</p>
+        </div>
+      </div>
+      <nav class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab(&#39;generate&#39;, this)">✦ 대본 생성</button>
+        <button class="tab-btn" onclick="switchTab(&#39;history&#39;, this)">📂 저장 기록</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Generate Tab ── -->
+  <div id="tab-generate" class="tab-content active">
+
+    <!-- API Key Banner -->
+    <div class="api-banner">
+      <div class="api-banner-header">
+        <div class="api-banner-left">
+          <div class="api-status-dot" id="api-dot"></div>
+          <div class="api-status-text" id="api-status-text">API 키를 입력해주세요</div>
+        </div>
+        <a href="https://console.anthropic.com/settings/keys" target="_blank" style="font-size:12px; color:var(--accent); text-decoration:none; font-weight:600;">🔑 API 키 발급받기 →</a>
+      </div>
+
+      <div class="api-input-row">
+        <input type="password" class="api-key-input" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off">
+        <button class="btn-api-save" onclick="saveApiKey()">저장</button>
+        <button class="btn-api-clear" id="btn-clear" onclick="clearApiKey()" style="display:none;">초기화</button>
+      </div>
+
+      <div class="api-notice">
+        <span class="icon">ℹ️</span>
+        <span>API 키는 <strong>내 브라우저에만 저장</strong>되며 외부로 전송되지 않습니다. 요금은 Anthropic에서 직접 부과되며, 대본 1회 생성 시 약 <strong>30~70원</strong> 수준입니다.</span>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="form-card">
+      <div class="form-section-title">입력 정보</div>
+
+      <div class="form-group">
+        <label>주제 / 소재 <span class="required">*</span></label>
+        <input type="text" id="topic" placeholder="예: 코스트코 가격표의 비밀, 다이어트 식품 추천">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>타겟 고객층 <span class="default-badge">기본: 30-40대 여성</span></label>
+          <input type="text" id="target" placeholder="비워두면 30-40대 여성으로 적용됩니다">
+        </div>
+        <div class="form-group">
+          <label>판매 상품 / 서비스 <span class="optional">선택</span></label>
+          <input type="text" id="product" placeholder="예: 건강기능식품, 온라인 강의">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>떡상 참고 스크립트 <span class="optional">선택 · 있으면 말투·구조 분석 후 반영</span></label>
+        <textarea id="reference" rows="4" placeholder="조회수 높은 영상의 대본을 여기에 붙여넣으세요. 말투, 후킹 구조, 리듬을 분석해서 새 대본에 적용합니다."></textarea>
+      </div>
+
+      <div class="error-msg" id="error-msg"></div>
+
+      <button class="generate-btn" id="gen-btn" onclick="generateScript()">
+        <span>✦</span><span id="btn-text">대본 3버전 생성하기</span>
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-wrap" id="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">AI가 대본 3버전을 생성하고 있어요</div>
+      <div class="loading-sub">썸네일 · 인트로 · 본론 · 플랫폼별 CTA 작성 중...</div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-wrap" id="result-wrap">
+      <div class="result-header">
+        <div class="result-title">🎯 생성 완료 <span class="result-badge" id="result-topic-badge">—</span></div>
+        <div class="result-actions">
+          <button class="btn-sm btn-outline" onclick="copyResult()">📋 복사</button>
+          <button class="btn-sm btn-primary-sm" onclick="saveToHistory()">💾 저장</button>
+        </div>
+      </div>
+      <div class="result-content" id="result-content"></div>
+    </div>
+  </div>
+
+  <!-- ── History Tab ── -->
+  <div id="tab-history" class="tab-content">
+    <div class="stats-bar" id="stats-bar"></div>
+    <div id="history-area"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🎬 <span id="modal-title-text">대본 상세보기</span></div>
+      <button class="close-btn" onclick="document.getElementById(&#39;modal-overlay&#39;).classList.remove(&#39;show&#39;)">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✓</span><span id="toast-msg">저장되었습니다</span>
+</div>
+
+<script>
+// ── Keys ──────────────────────────────────────────────────────────
+const API_KEY_STORAGE = 'shorts_api_key';
+const HISTORY_KEY     = 'shorts_scripts_v2';
+const DEFAULT_TARGET  = '30-40대 여성';
+
+let currentResult = null;
+let currentTopic  = '';
+
+// ── Init ─────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadApiKeyUI();
+  document.getElementById('topic').addEventListener('keydown', e => {
+    if (e.key === 'Enter') generateScript();
+  });
+});
+
+// ── API Key UI ───────────────────────────────────────────────────
+function loadApiKeyUI() {
+  const key = localStorage.getItem(API_KEY_STORAGE) || '';
+  if (key) {
+    document.getElementById('api-key-input').value = key;
+    setApiConnected(true);
+  }
+}
+
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key) { showToast('⚠️', 'API 키를 입력해주세요'); return; }
+  if (!key.startsWith('sk-ant-')) { showToast('⚠️', 'Anthropic API 키 형식이 아닙니다 (sk-ant-로 시작)'); return; }
+  localStorage.setItem(API_KEY_STORAGE, key);
+  setApiConnected(true);
+  showToast('🔑', 'API 키가 저장되었습니다!');
+}
+
+function clearApiKey() {
+  if (!confirm('저장된 API 키를 삭제할까요?')) return;
+  localStorage.removeItem(API_KEY_STORAGE);
+  document.getElementById('api-key-input').value = '';
+  setApiConnected(false);
+  showToast('🗑', 'API 키가 삭제되었습니다');
+}
+
+function setApiConnected(connected) {
+  const dot  = document.getElementById('api-dot');
+  const text = document.getElementById('api-status-text');
+  const clearBtn = document.getElementById('btn-clear');
+  const input = document.getElementById('api-key-input');
+
+  if (connected) {
+    dot.classList.add('connected');
+    const masked = maskKey(input.value.trim());
+    text.innerHTML = `연결됨 · <span>${masked}</span>`;
+    clearBtn.style.display = 'inline-flex';
+    input.style.display = 'none';
+    document.querySelector('.btn-api-save').style.display = 'none';
+  } else {
+    dot.classList.remove('connected');
+    text.innerHTML = 'API 키를 입력해주세요';
+    clearBtn.style.display = 'none';
+    input.style.display = 'block';
+    document.querySelector('.btn-api-save').style.display = 'inline-flex';
+  }
+}
+
+function maskKey(key) {
+  if (key.length < 12) return '****';
+  return key.slice(0, 10) + '····' + key.slice(-4);
+}
+
+function getApiKey() { return localStorage.getItem(API_KEY_STORAGE) || ''; }
+
+// ── Tab ───────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'history') renderHistory();
+}
+
+// ── Generate ──────────────────────────────────────────────────────
+async function generateScript() {
+  const apiKey  = getApiKey();
+  const topic   = document.getElementById('topic').value.trim();
+  const target  = document.getElementById('target').value.trim() || DEFAULT_TARGET;
+  const product = document.getElementById('product').value.trim();
+  const reference = document.getElementById('reference').value.trim();
+  const errEl   = document.getElementById('error-msg');
+
+  errEl.classList.remove('show');
+
+  if (!apiKey) {
+    errEl.textContent = '⚠️ 먼저 API 키를 입력하고 저장해주세요.';
+    errEl.classList.add('show');
+    document.getElementById('api-key-input').focus();
+    return;
+  }
+
+  if (!topic) {
+    errEl.textContent = '⚠️ 주제를 입력해주세요.';
+    errEl.classList.add('show');
+    document.getElementById('topic').focus();
+    return;
+  }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  document.getElementById('btn-text').textContent = '생성 중...';
+  document.getElementById('loading').classList.add('show');
+  document.getElementById('result-wrap').classList.remove('show');
+
+  const prompt = `아래 스킬 명세에 따라 숏폼 영상 대본을 생성해줘.
+
+## 스킬 명세
+- 같은 주제에 대해 **버전 1 / 버전 2 / 버전 3** 총 3세트 생성
+- 버전 1: 손실회피 후킹 / 버전 2: 공감·스토리 후킹 / 버전 3: 충격·반전 후킹
+- 각 버전마다 아래 3개 표를 순서대로 HTML <table> 태그로 생성 (마크다운 표 금지):
+  1. 대본 및 편집 기본표 (열: 구분·영상기획·내용(대본)·비고·이미지/영상·포인트자막·효과음 / 행: 썸네일·인트로·본론1·본론2·유튜브 클립앱 CTA·인스타 CTA·페북/쓰레드 CTA·틱톡 CTA)
+  2. 제목/설명/고정댓글 표 (열: 채널·제목·고정댓글·설명·버튼 및 링크 / 행: 유튜브쇼츠·인스타·네이버클립앱·페이스북·틱톡)
+  3. 업로드 작업순서 표 (열: 번호·편집후 업로드 순서·설명·비고)
+- 대본은 실제 말하듯 구체적 구어체로 작성 (한 문장 15자 이내 권장)
+- 타겟 고객층의 말투·관심사·공감 포인트에 맞게 내용 작성
+- 각 버전 앞에 💡 이모지와 굵은 <h3> 제목 표시
+
+## 입력 정보
+주제: ${topic}
+타겟 고객층: ${target}${product ? '\n판매 상품/서비스: ' + product : ''}${reference ? '\n\n## 떡상 참고 스크립트 (말투·후킹구조·리듬 분석 후 반영)\n' + reference : ''}
+
+지금 바로 HTML 표 형식으로 완성된 대본 3버전을 출력해줘.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 8000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+
+    if (data.error) {
+      const msg = data.error.message || '알 수 없는 오류';
+      throw new Error(msg.includes('invalid') ? 'API 키가 올바르지 않습니다. 다시 확인해주세요.' : msg);
+    }
+
+    const html = data.content?.map(b => b.text || '').join('') || '';
+    currentResult = html;
+    currentTopic  = topic;
+
+    document.getElementById('result-content').innerHTML = html;
+    document.getElementById('result-topic-badge').textContent = topic;
+    document.getElementById('result-wrap').classList.add('show');
+    document.getElementById('result-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (e) {
+    errEl.textContent = '⚠️ ' + (e.message || '생성 중 오류가 발생했습니다.');
+    errEl.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    document.getElementById('btn-text').textContent = '대본 3버전 생성하기';
+    document.getElementById('loading').classList.remove('show');
+  }
+}
+
+// ── Save / Copy ───────────────────────────────────────────────────
+function saveToHistory() {
+  if (!currentResult) return;
+  const history = loadHistory();
+  const target = document.getElementById('target').value.trim() || DEFAULT_TARGET;
+  history.unshift({
+    id: Date.now(),
+    topic: currentTopic,
+    date: new Date().toLocaleDateString('ko-KR', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }),
+    target,
+    product: document.getElementById('product').value.trim(),
+    html: currentResult
+  });
+  if (history.length > 50) history.length = 50;
+  saveHistory(history);
+  showToast('💾', '저장 완료! 기록 탭에서 확인하세요.');
+}
+
+function copyResult() {
+  if (!currentResult) return;
+  navigator.clipboard.writeText(document.getElementById('result-content').innerText)
+    .then(() => showToast('📋', '클립보드에 복사됐어요!'));
+}
+
+// ── History ───────────────────────────────────────────────────────
+function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; } }
+function saveHistory(d) { localStorage.setItem(HISTORY_KEY, JSON.stringify(d)); }
+
+function renderHistory() {
+  const history = loadHistory();
+  document.getElementById('stats-bar').innerHTML =
+    `<div class="stat-chip">총 저장 <span class="val">${history.length}</span>개</div>${history.length > 0 ? `<div class="stat-chip">최근 <span class="val">${history[0].date}</span></div>` : ''}`;
+
+  if (!history.length) {
+    document.getElementById('history-area').innerHTML =
+      `<div class="history-empty"><div class="icon">📂</div><p>저장된 대본이 없어요.<br>대본을 생성하고 저장 버튼을 눌러보세요!</p></div>`;
+    return;
+  }
+
+  document.getElementById('history-area').innerHTML =
+    `<div class="history-list">${history.map((h, i) => `
+      <div class="history-card" onclick="openModal(${h.id})">
+        <div class="history-num">${String(i+1).padStart(2,'0')}</div>
+        <div class="history-info">
+          <div class="history-topic">${esc(h.topic)}</div>
+          <div class="history-meta">
+            <span class="meta-tag">📅 ${h.date}</span>
+            ${h.target ? `<span class="meta-tag">👥 ${esc(h.target)}</span>` : ''}
+            ${h.product ? `<span class="meta-tag">🛍 ${esc(h.product)}</span>` : ''}
+          </div>
+        </div>
+        <button class="history-del" onclick="event.stopPropagation();deleteItem(${h.id})" title="삭제">🗑</button>
+      </div>`).join('')}</div>`;
+}
+
+function openModal(id) {
+  const item = loadHistory().find(h => h.id === id);
+  if (!item) return;
+  document.getElementById('modal-title-text').textContent = item.topic;
+  document.getElementById('modal-body').innerHTML = item.html;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay'))
+    document.getElementById('modal-overlay').classList.remove('show');
+}
+
+function deleteItem(id) {
+  if (!confirm('이 대본을 삭제할까요?')) return;
+  saveHistory(loadHistory().filter(h => h.id !== id));
+  renderHistory();
+  showToast('🗑', '삭제되었습니다.');
+}
+
+// ── Utils ─────────────────────────────────────────────────────────
+function showToast(icon, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+
+
+</body></html>
